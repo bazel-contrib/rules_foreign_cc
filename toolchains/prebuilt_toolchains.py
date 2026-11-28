@@ -38,6 +38,11 @@ from pathlib import Path
 # used for BOTH the prebuilt binary and the from-source build, so the two modes
 # always accept the same versions.
 CMAKE_MINORS = (
+    "4.5",
+    "4.4",
+    "4.3",
+    "4.2",
+    "4.1",
     "4.0",
     "3.31",
     "3.30",
