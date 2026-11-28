@@ -23,6 +23,17 @@ def _resolve_version_test(ctx):
         "wildcard target must be an exact known version",
     )
 
+    # The 4.x series after 4.0 resolve to their latest patch, in both modes.
+    for wildcard, latest in [
+        ("4.1.x", "4.1.6"),
+        ("4.2.x", "4.2.8"),
+        ("4.3.x", "4.3.6"),
+        ("4.4.x", "4.4.5"),
+        ("4.5.x", "4.5.1"),
+    ]:
+        asserts.equals(env, latest, resolve_version("cmake", wildcard))
+        asserts.true(env, latest in cmake.known_versions, "{} is not a known cmake version".format(latest))
+
     # An exact version passes through untouched.
     asserts.equals(env, "3.31.12", resolve_version("cmake", "3.31.12"))
 
