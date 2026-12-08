@@ -268,10 +268,12 @@ _CMAKE_CACHE_ENTRIES_CROSSTOOL = {
     "ANDROID": struct(value = "ANDROID", replace = False),
     "CMAKE_AR": struct(value = "CMAKE_AR", replace = True),
     "CMAKE_ASM_FLAGS": struct(value = "CMAKE_ASM_FLAGS_INIT", replace = False),
-    "CMAKE_CXX_ARCHIVE_CREATE": struct(value = "CMAKE_CXX_ARCHIVE_CREATE", replace = False),
+    "CMAKE_CXX_ARCHIVE_APPEND": struct(value = "CMAKE_CXX_ARCHIVE_APPEND", replace = True),
+    "CMAKE_CXX_ARCHIVE_CREATE": struct(value = "CMAKE_CXX_ARCHIVE_CREATE", replace = True),
     "CMAKE_CXX_FLAGS": struct(value = "CMAKE_CXX_FLAGS_INIT", replace = False),
     "CMAKE_CXX_LINK_EXECUTABLE": struct(value = "CMAKE_CXX_LINK_EXECUTABLE", replace = True),
-    "CMAKE_C_ARCHIVE_CREATE": struct(value = "CMAKE_C_ARCHIVE_CREATE", replace = False),
+    "CMAKE_C_ARCHIVE_APPEND": struct(value = "CMAKE_C_ARCHIVE_APPEND", replace = True),
+    "CMAKE_C_ARCHIVE_CREATE": struct(value = "CMAKE_C_ARCHIVE_CREATE", replace = True),
     "CMAKE_C_FLAGS": struct(value = "CMAKE_C_FLAGS_INIT", replace = False),
     "CMAKE_EXE_LINKER_FLAGS": struct(value = "CMAKE_EXE_LINKER_FLAGS_INIT", replace = False),
     "CMAKE_MODULE_LINKER_FLAGS": struct(value = "CMAKE_MODULE_LINKER_FLAGS_INIT", replace = False),
@@ -408,6 +410,10 @@ def _move_dict_values(target, source, descriptor_map):
             else:
                 target[existing.value] = target[existing.value] + " " + value
 
+def _deterministic_ar(flags):
+    """Whether the toolchain archives with the `D` modifier of GNU ar, as in `rcsD`."""
+    return bool(flags) and flags[0].isalpha() and "D" in flags[0]
+
 def _fill_crossfile_from_toolchain(workspace_name, tools, flags):
     dict = {}
 
@@ -437,6 +443,10 @@ def _fill_crossfile_from_toolchain(workspace_name, tools, flags):
                                              " ".join(flags.cxx_linker_static)
             dict["CMAKE_CXX_ARCHIVE_CREATE"] = "<CMAKE_AR> %s <OBJECTS>" % \
                                                " ".join(flags.cxx_linker_static)
+        elif _deterministic_ar(flags.cxx_linker_static):
+            for lang in ["C", "CXX"]:
+                dict["CMAKE_%s_ARCHIVE_CREATE" % lang] = "<CMAKE_AR> qcD <TARGET> <LINK_FLAGS> <OBJECTS>"
+                dict["CMAKE_%s_ARCHIVE_APPEND" % lang] = "<CMAKE_AR> qD <TARGET> <LINK_FLAGS> <OBJECTS>"
 
     if tools.cxx_linker_executable and tools.cxx_linker_executable != tools.cxx:
         normalized_path = _absolutize(workspace_name, tools.cxx_linker_executable)
