@@ -124,6 +124,50 @@ def _fill_crossfile_from_toolchain_test(ctx):
 
     return unittest.end(env)
 
+def _fill_crossfile_deterministic_ar_test(ctx):
+    env = unittest.begin(ctx)
+
+    tools = CxxToolsInfo(
+        cc = "/cc",
+        cxx = "/cxx",
+        cxx_linker_static = "/usr/bin/ar",
+        cxx_linker_executable = "/cxx",
+    )
+
+    def crossfile(static_flags):
+        return export_for_test.fill_crossfile_from_toolchain("ws", tools, CxxFlagsInfo(
+            cc = [],
+            cxx = [],
+            cxx_linker_shared = [],
+            cxx_linker_dynamic_module = [],
+            cxx_linker_static = static_flags,
+            cxx_linker_executable = [],
+            assemble = [],
+        ))
+
+    res = crossfile(["rcsD", "<TARGET>"])
+    for lang in ["C", "CXX"]:
+        asserts.equals(env, "<CMAKE_AR> qcD <TARGET> <LINK_FLAGS> <OBJECTS>", res.get("CMAKE_%s_ARCHIVE_CREATE" % lang))
+        asserts.equals(env, "<CMAKE_AR> qD <TARGET> <LINK_FLAGS> <OBJECTS>", res.get("CMAKE_%s_ARCHIVE_APPEND" % lang))
+
+    # Without the D modifier, CMake's own archive commands are kept.
+    for static_flags in [["rcs", "<TARGET>"], ["/OUT:<TARGET>"], []]:
+        res = crossfile(static_flags)
+        for key in ["CMAKE_C_ARCHIVE_CREATE", "CMAKE_CXX_ARCHIVE_CREATE", "CMAKE_C_ARCHIVE_APPEND", "CMAKE_CXX_ARCHIVE_APPEND"]:
+            asserts.false(env, key in res, "{} set for {}".format(key, static_flags))
+
+    # Passed as cache entries, the commands survive, and a user's own replaces the toolchain's.
+    merged = export_for_test.merge_toolchain_and_user_values(
+        crossfile(["rcsD", "<TARGET>"]),
+        {"CMAKE_C_ARCHIVE_CREATE": "<CMAKE_AR> custom <TARGET> <OBJECTS>"},
+        export_for_test.CMAKE_CACHE_ENTRIES_CROSSTOOL,
+    )
+    asserts.equals(env, "<CMAKE_AR> custom <TARGET> <OBJECTS>", merged.get("CMAKE_C_ARCHIVE_CREATE"))
+    asserts.equals(env, "<CMAKE_AR> qcD <TARGET> <LINK_FLAGS> <OBJECTS>", merged.get("CMAKE_CXX_ARCHIVE_CREATE"))
+    asserts.equals(env, "<CMAKE_AR> qD <TARGET> <LINK_FLAGS> <OBJECTS>", merged.get("CMAKE_C_ARCHIVE_APPEND"))
+
+    return unittest.end(env)
+
 def _move_dict_values_test(ctx):
     env = unittest.begin(ctx)
 
@@ -947,6 +991,7 @@ absolutize_test = unittest.make(_absolutize_test)
 tail_extraction_test = unittest.make(_tail_extraction_test)
 find_flag_value_test = unittest.make(_find_flag_value_test)
 fill_crossfile_from_toolchain_test = unittest.make(_fill_crossfile_from_toolchain_test)
+fill_crossfile_deterministic_ar_test = unittest.make(_fill_crossfile_deterministic_ar_test)
 move_dict_values_test = unittest.make(_move_dict_values_test)
 reverse_descriptor_dict_test = unittest.make(_reverse_descriptor_dict_test)
 merge_toolchain_and_user_values_test = unittest.make(_merge_toolchain_and_user_values_test)
@@ -969,6 +1014,7 @@ def cmake_script_test_suite():
         partial.make(tail_extraction_test, size = "small"),
         partial.make(find_flag_value_test, size = "small"),
         partial.make(fill_crossfile_from_toolchain_test, size = "small"),
+        partial.make(fill_crossfile_deterministic_ar_test, size = "small"),
         partial.make(move_dict_values_test, size = "small"),
         partial.make(reverse_descriptor_dict_test, size = "small"),
         partial.make(merge_toolchain_and_user_values_test, size = "small"),
