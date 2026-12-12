@@ -103,6 +103,9 @@
   and defines `MESON`, `REAL_MESON`, `MESON_REAL` and `PYTHON3` itself. The
   binary may be a rules_python `py_binary` or one from another Python ruleset
   that provides `PyInfo` and `PyExecutableInfo`.
+- **CMake 4.1 to 4.5** join the known versions, as `4.1.6`, `4.2.8`, `4.3.6`,
+  `4.4.5` and `4.5.1` with their `.x` wildcards, for `binary` and `source` mode
+  ([#1618](https://github.com/bazel-contrib/rules_foreign_cc/issues/1618)).
 
 ### Internal
 
