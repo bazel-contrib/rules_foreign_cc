@@ -5,6 +5,8 @@ from unittest import mock
 
 import prebuilt_toolchains
 from prebuilt_toolchains import (
+    CMAKE_TARGETS,
+    NINJA_TARGETS,
     add_source_wildcards,
     hashed_source_versions,
     latest_cmake_patch,
@@ -273,6 +275,22 @@ class Sha256OfFirstTest(unittest.TestCase):
         ):
             with self.assertRaises(RuntimeError):
                 prebuilt_toolchains._sha256_of_first(["https://a", "https://b"])
+
+
+class TargetConstraintsTest(unittest.TestCase):
+    # A toolchain() that names an alias is analyzed once per configuration, so
+    # the emitted constraints must name the constraint_value targets.
+    ALIASES = (
+        "@platforms//os:macos",
+        "@platforms//cpu:arm",
+        "@platforms//cpu:arm64",
+    )
+
+    def test_constraints_are_not_aliases(self):
+        for name, targets in (("cmake", CMAKE_TARGETS), ("ninja", NINJA_TARGETS)):
+            for tag, spec in targets.items():
+                for constraint in spec["constraints"]:
+                    self.assertNotIn(constraint, self.ALIASES, f"{name} {tag}")
 
 
 def urllib_error():

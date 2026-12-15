@@ -66,7 +66,7 @@ CMAKE_TARGETS = {
         "os_arch": ("macos", "x86_64"),
         "constraints": [
             "@platforms//cpu:x86_64",
-            "@platforms//os:macos",
+            "@platforms//os:osx",
         ],
     },
     "linux-aarch64": {
@@ -100,7 +100,7 @@ CMAKE_TARGETS = {
     "macos-universal": {
         "os_arch": ("macos", "universal"),
         "constraints": [
-            "@platforms//os:macos",
+            "@platforms//os:osx",
         ],
     },
     "windows-arm64": {
@@ -195,14 +195,14 @@ NINJA_TARGETS = {
         "os_arch": ("macos", "x86_64"),
         "constraints": [
             "@platforms//cpu:x86_64",
-            "@platforms//os:macos",
+            "@platforms//os:osx",
         ],
     },
     "mac_aarch64": {
         "os_arch": ("macos", "aarch64"),
         "constraints": [
             "@platforms//cpu:aarch64",
-            "@platforms//os:macos",
+            "@platforms//os:osx",
         ],
     },
     "win": {

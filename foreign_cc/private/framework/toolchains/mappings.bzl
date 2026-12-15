@@ -43,7 +43,7 @@ TOOLCHAIN_MAPPINGS = [
     _toolchain_mapping(
         repo_name = "rules_foreign_cc_framework_toolchain_macos",
         exec_compatible_with = [
-            "@platforms//os:macos",
+            "@platforms//os:osx",
         ],
         file = "@rules_foreign_cc//foreign_cc/private/framework/toolchains:macos_commands.bzl",
     ),

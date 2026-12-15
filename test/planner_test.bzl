@@ -680,7 +680,7 @@ def _binary_platform_expansion_test(ctx):
     for e in cmake_entries:
         all_constraints.extend(e["exec_compatible_with"])
         all_toolchains.append(e["toolchain"])
-    for os_constraint in ["@platforms//os:linux", "@platforms//os:macos", "@platforms//os:windows"]:
+    for os_constraint in ["@platforms//os:linux", "@platforms//os:osx", "@platforms//os:windows"]:
         asserts.true(
             env,
             os_constraint in all_constraints,

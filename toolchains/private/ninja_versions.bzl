@@ -30,7 +30,7 @@ NINJA_BIN_SRCS = {
             integrity = "sha256-b6NZ9JH6x+UYUnPGQhoADupqLw/r8KwDrJAL1NgO0qU=",
             constraints = [
                 "@platforms//cpu:aarch64",
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "ninja",
         ),
@@ -43,7 +43,7 @@ NINJA_BIN_SRCS = {
             integrity = "sha256-b6NZ9JH6x+UYUnPGQhoADupqLw/r8KwDrJAL1NgO0qU=",
             constraints = [
                 "@platforms//cpu:x86_64",
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "ninja",
         ),
@@ -84,7 +84,7 @@ NINJA_BIN_SRCS = {
             integrity = "sha256-SC7LI8Wa49TxWAKREt4XLdlrsOl1ScSxyjLY+tEfhz4=",
             constraints = [
                 "@platforms//cpu:aarch64",
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "ninja",
         ),
@@ -97,7 +97,7 @@ NINJA_BIN_SRCS = {
             integrity = "sha256-SC7LI8Wa49TxWAKREt4XLdlrsOl1ScSxyjLY+tEfhz4=",
             constraints = [
                 "@platforms//cpu:x86_64",
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "ninja",
         ),
@@ -151,7 +151,7 @@ NINJA_BIN_SRCS = {
             integrity = "sha256-iaKHREtbPpj4ipRa+lDOk3uP/R3MWcVVrZsbr4VSmMk=",
             constraints = [
                 "@platforms//cpu:aarch64",
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "ninja",
         ),
@@ -164,7 +164,7 @@ NINJA_BIN_SRCS = {
             integrity = "sha256-iaKHREtbPpj4ipRa+lDOk3uP/R3MWcVVrZsbr4VSmMk=",
             constraints = [
                 "@platforms//cpu:x86_64",
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "ninja",
         ),
@@ -231,7 +231,7 @@ NINJA_BIN_SRCS = {
             integrity = "sha256-yZBIZzqnZZYKmc8Qxt258frVBgmf8KDhN62JYKiPMhs=",
             constraints = [
                 "@platforms//cpu:aarch64",
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "ninja",
         ),
@@ -244,7 +244,7 @@ NINJA_BIN_SRCS = {
             integrity = "sha256-yZBIZzqnZZYKmc8Qxt258frVBgmf8KDhN62JYKiPMhs=",
             constraints = [
                 "@platforms//cpu:x86_64",
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "ninja",
         ),

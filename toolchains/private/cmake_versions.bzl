@@ -42,7 +42,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-CXbSPZgq8F3L+zqjT8ti6tQ76ifw47uVIi8qeBYUI/I=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -108,7 +108,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-vHXPvL2VhR0ucSyITegIFNenk5RBYSrwrmxczC2Ukp8=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -174,7 +174,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-PJaMWHepmoAeow/z7dP1pC4Q+3Fb7ylbphHmLFCi6Hw=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -240,7 +240,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-tFaeELD4btT60jquh5oZfeb7FKygV7/C47ryNsPodsU=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -306,7 +306,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-JF8H1uNG0rP92mALNwVXnPlW/dgqxPQya5bn0sQ6kxI=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -372,7 +372,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-FvaHJMzWwuY+gD09HbwpYeXITT4SOnv5GCVRXXUO6sY=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -451,7 +451,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-dxVI7Sq64X8/0o3PpXK6P+n5cGUqcsNsLhqv3uk6I04=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -530,7 +530,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-LXpOX0itI++WK1t8YCxLAWPdROUbbUwzszah1mOrFEU=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -609,7 +609,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-rh/f0/dIZNBDLy5Kk/9kiBJc2PKGmkChwtUWb+tsYHw=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -688,7 +688,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-6ZLzgqmIOa78kpIUJpmvXUOVLjCHUJ12ca7w2+sz6FI=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -767,7 +767,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-RQLMyfnrnnv0lWZrY3qeY6aVU3sNCFDByg68xhxRSeU=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -846,7 +846,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-Vyvyfi6Y11E+CDVSWiudwPOUf2rXSUYV4itgNp6H2xE=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -925,7 +925,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-eZr3/VRdub8bnP5y+AlYgOcnotTg3w49/8O8e5XC07A=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
@@ -1004,7 +1004,7 @@ CMAKE_BIN_SRCS = {
             sha256 = "",
             integrity = "sha256-26APitIqgy2tD2dU5iOEeAaEpMnRJ95HL7DpLfcZ8cQ=",
             constraints = [
-                "@platforms//os:macos",
+                "@platforms//os:osx",
             ],
             bin = "cmake",
         ),
