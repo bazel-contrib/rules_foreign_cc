@@ -104,6 +104,12 @@
   binary may be a rules_python `py_binary` or one from another Python ruleset
   that provides `PyInfo` and `PyExecutableInfo`.
 
+### Bug fixes
+
+- On macOS, rewriting the paths in installed `.cmake`, `.mk`, `.pc`, `.la` and
+  `*-config` files no longer fails with `RE error: illegal byte sequence` when
+  one of them has a byte that is not valid UTF-8.
+
 ### Internal
 
 - CI now runs the full platform matrix (Linux, RBE, macOS, Windows) on Bazel
