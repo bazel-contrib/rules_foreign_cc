@@ -66,6 +66,8 @@ def replace_in_files(_dir, _from, _to):
     return FunctionAndCallInfo(
         text = """\
 if [ -d "$1" ]; then
+  # Escape the characters that are special in a sed pattern, such as the dots of a path
+  local from=$(printf '%s' "$2" | LC_ALL=C /usr/bin/sed -e 's/[][\\.*^$]/\\\\&/g')
   SAVEIFS=$IFS
   IFS=$'\n'
   # Find all real files. Symlinks are assumed to be relative to something within the directory we're seaching and thus ignored
@@ -75,7 +77,7 @@ if [ -d "$1" ]; then
     local backup=$(mktemp)
     touch -r "${file}" "${backup}"
     # In a UTF-8 locale, BSD sed stops at a byte that is not valid UTF-8.
-    LC_ALL=C /usr/bin/sed -i '' -e 's'$'\001'"$2"$'\001'"$3"$'\001''g' "${file}"
+    LC_ALL=C /usr/bin/sed -i '' -e 's'$'\001'"${from}"$'\001'"$3"$'\001''g' "${file}"
     if [[ "$?" -ne "0" ]]; then
       exit 1
     fi
