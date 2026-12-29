@@ -104,6 +104,12 @@
   binary may be a rules_python `py_binary` or one from another Python ruleset
   that provides `PyInfo` and `PyExecutableInfo`.
 
+### Bug fixes
+
+- `cmake` with a clang-cl toolchain no longer gives lld-link flags of the
+  clang-cl driver such as `/clang:-Xlinker`. CMake calls lld-link itself, so
+  the flags after `/clang:-Xlinker` and `/link` are now passed to it directly.
+
 ### Internal
 
 - CI now runs the full platform matrix (Linux, RBE, macOS, Windows) on Bazel

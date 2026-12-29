@@ -408,6 +408,41 @@ def _move_dict_values(target, source, descriptor_map):
             else:
                 target[existing.value] = target[existing.value] + " " + value
 
+def _linker_flags(flags):
+    """Returns the link flags in the form that the program CMake links with reads.
+
+    CMake drives clang-cl like cl and calls lld-link itself, so flags meant for the
+    clang-cl driver reach lld-link, which takes `/clang:-Xlinker` for a file name.
+
+    Args:
+        flags: The flags of a link action of the Bazel toolchain
+
+    Returns:
+        list: For clang-cl the flags that its driver would pass on, otherwise `flags`
+    """
+    if "/clang:-Xlinker" not in flags:
+        return flags
+    result = []
+    for index, flag in enumerate(flags):
+        if flag in ["/link", "-link"]:
+            # The driver passes on everything after it.
+            return result + flags[index + 1:]
+        if index and flags[index - 1] == "/clang:-Xlinker":
+            result.append(flag.removeprefix("/clang:"))
+        elif flag in ["/Brepro", "-Brepro"] or _is_link_input(flag):
+            result.append(flag)
+    return result
+
+def _is_link_input(flag):
+    """Whether the clang-cl driver reads a link flag as a file, which can be an absolute Unix path."""
+    if not flag.startswith("/"):
+        return not flag.startswith("-")
+
+    # clang-cl reads any argument with these prefixes as an option, even `/opt/a.lib`.
+    if flag.startswith(("/D", "/F", "/I", "/O", "/U", "/clang:", "/o", "/w")):
+        return False
+    return flag.lower().endswith((".a", ".lib", ".o", ".obj", ".res"))
+
 def _fill_crossfile_from_toolchain(workspace_name, tools, flags):
     dict = {}
 
@@ -461,12 +496,12 @@ def _fill_crossfile_from_toolchain(workspace_name, tools, flags):
     #    if flags.cxx_linker_static:
     #        lines += [_set_list(ctx, "CMAKE_STATIC_LINKER_FLAGS_INIT", flags.cxx_linker_static)]
     if flags.cxx_linker_shared:
-        dict["CMAKE_SHARED_LINKER_FLAGS_INIT"] = _join_flags_list(workspace_name, flags.cxx_linker_shared)
+        dict["CMAKE_SHARED_LINKER_FLAGS_INIT"] = _join_flags_list(workspace_name, _linker_flags(flags.cxx_linker_shared))
 
     if flags.cxx_linker_dynamic_module:
-        dict["CMAKE_MODULE_LINKER_FLAGS_INIT"] = _join_flags_list(workspace_name, flags.cxx_linker_dynamic_module)
+        dict["CMAKE_MODULE_LINKER_FLAGS_INIT"] = _join_flags_list(workspace_name, _linker_flags(flags.cxx_linker_dynamic_module))
     if flags.cxx_linker_executable:
-        dict["CMAKE_EXE_LINKER_FLAGS_INIT"] = _join_flags_list(workspace_name, flags.cxx_linker_executable)
+        dict["CMAKE_EXE_LINKER_FLAGS_INIT"] = _join_flags_list(workspace_name, _linker_flags(flags.cxx_linker_executable))
 
     # todo this is a kind of hacky way to handle this; I suspect once
     # https://github.com/bazelbuild/bazel/pull/23204 lands, it will be possible
