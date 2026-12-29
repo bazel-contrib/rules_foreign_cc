@@ -429,9 +429,19 @@ def _linker_flags(flags):
             return result + flags[index + 1:]
         if index and flags[index - 1] == "/clang:-Xlinker":
             result.append(flag.removeprefix("/clang:"))
-        elif flag == "/Brepro" or not flag.startswith(("-", "/")):
+        elif flag in ["/Brepro", "-Brepro"] or _is_link_input(flag):
             result.append(flag)
     return result
+
+def _is_link_input(flag):
+    """Whether the clang-cl driver reads a link flag as a file, which can be an absolute Unix path."""
+    if not flag.startswith("/"):
+        return not flag.startswith("-")
+
+    # clang-cl reads any argument with these prefixes as an option, even `/opt/a.lib`.
+    if flag.startswith(("/D", "/F", "/I", "/O", "/U", "/clang:", "/o", "/w")):
+        return False
+    return flag.lower().endswith((".a", ".lib", ".o", ".obj", ".res"))
 
 def _fill_crossfile_from_toolchain(workspace_name, tools, flags):
     dict = {}
