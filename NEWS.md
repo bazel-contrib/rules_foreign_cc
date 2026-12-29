@@ -108,7 +108,7 @@
 
 - `cmake` with a clang-cl toolchain no longer gives lld-link flags of the
   clang-cl driver such as `/clang:-Xlinker`. CMake calls lld-link itself, so
-  the flags after `/clang:-Xlinker` are now passed to it directly.
+  the flags after `/clang:-Xlinker` and `/link` are now passed to it directly.
 
 ### Internal
 

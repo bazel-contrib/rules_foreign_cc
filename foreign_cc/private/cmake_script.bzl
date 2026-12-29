@@ -424,6 +424,9 @@ def _linker_flags(flags):
         return flags
     result = []
     for index, flag in enumerate(flags):
+        if flag in ["/link", "-link"]:
+            # The driver passes on everything after it.
+            return result + flags[index + 1:]
         if index and flags[index - 1] == "/clang:-Xlinker":
             result.append(flag.removeprefix("/clang:"))
         elif flag == "/Brepro" or not flag.startswith(("-", "/")):

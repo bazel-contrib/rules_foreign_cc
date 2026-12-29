@@ -136,6 +136,11 @@ def _fill_crossfile_clang_cl_linker_flags_test(ctx):
         "/clang:/DEFAULTLIB:libcmt",
         "/Brepro",
         "advapi32.lib",
+        # clang-cl reads this as the macro EFAULTLIB:example, so lld-link never gets it.
+        "/DEFAULTLIB:example",
+        "/link",
+        "/INCLUDE:required_symbol",
+        "/DEFAULTLIB:user32",
     ]
     flags = CxxFlagsInfo(
         cc = [],
@@ -156,7 +161,7 @@ def _fill_crossfile_clang_cl_linker_flags_test(ctx):
 
     res = export_for_test.fill_crossfile_from_toolchain("ws", tools, flags)
 
-    expected = "/LIBPATH:$${EXT_BUILD_ROOT//\\\\//}$$/external/msvc/lib /DEFAULTLIB:libcmt /Brepro advapi32.lib"
+    expected = "/LIBPATH:$${EXT_BUILD_ROOT//\\\\//}$$/external/msvc/lib /DEFAULTLIB:libcmt /Brepro advapi32.lib /INCLUDE:required_symbol /DEFAULTLIB:user32"
     for kind in ["SHARED", "MODULE", "EXE"]:
         asserts.equals(env, expected, res["CMAKE_{}_LINKER_FLAGS_INIT".format(kind)])
 
