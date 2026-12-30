@@ -276,6 +276,7 @@ _CMAKE_CACHE_ENTRIES_CROSSTOOL = {
     "CMAKE_EXE_LINKER_FLAGS": struct(value = "CMAKE_EXE_LINKER_FLAGS_INIT", replace = False),
     "CMAKE_MODULE_LINKER_FLAGS": struct(value = "CMAKE_MODULE_LINKER_FLAGS_INIT", replace = False),
     "CMAKE_RANLIB": struct(value = "CMAKE_RANLIB", replace = True),
+    "CMAKE_RC_FLAGS": struct(value = "CMAKE_RC_FLAGS_INIT", replace = False),
     "CMAKE_SHARED_LINKER_FLAGS": struct(value = "CMAKE_SHARED_LINKER_FLAGS_INIT", replace = False),
     "CMAKE_STATIC_LINKER_FLAGS": struct(value = "CMAKE_STATIC_LINKER_FLAGS_INIT", replace = False),
     "CMAKE_SYSTEM_NAME": struct(value = "CMAKE_SYSTEM_NAME", replace = False),
@@ -487,6 +488,9 @@ def _fill_crossfile_from_toolchain(workspace_name, tools, flags):
 
     if flags.cc:
         dict["CMAKE_C_FLAGS_INIT"] = _join_flags_list(workspace_name, flags.cc)
+        resource_flags = _resource_compiler_flags(flags.cc)
+        if resource_flags:
+            dict["CMAKE_RC_FLAGS_INIT"] = _join_flags_list(workspace_name, resource_flags)
     if flags.cxx:
         dict["CMAKE_CXX_FLAGS_INIT"] = _join_flags_list(workspace_name, flags.cxx)
     if flags.assemble:
@@ -573,6 +577,41 @@ def _absolutize(workspace_name, text, force = False):
 
 def _join_flags_list(workspace_name, flags):
     return " ".join([_absolutize(workspace_name, flag) for flag in flags])
+
+def _resource_compiler_flags(flags):
+    """Returns the system include directories of clang-cl as flags for the resource compiler.
+
+    A `.rc` file includes headers like `winver.h`. llvm-rc only finds them through `-I`,
+    since it reads neither `/imsvc` nor `-resource-dir`.
+
+    Args:
+        flags: The C compiler flags of the Bazel toolchain
+
+    Returns:
+        list: The flags, empty if the toolchain uses neither `/imsvc` nor `-imsvc`
+    """
+    system = []
+    resource_dir = None
+    previous = None
+    for flag in flags:
+        # Both options also take their value as the next argument.
+        if previous in ["/imsvc", "-imsvc"]:
+            system.append("-I" + flag)
+        elif previous == "-resource-dir":
+            resource_dir = flag
+        elif flag.startswith(("/imsvc", "-imsvc")) and len(flag) > len("/imsvc"):
+            system.append("-I" + flag[len("/imsvc"):])
+        elif flag.startswith("-resource-dir="):
+            resource_dir = flag.removeprefix("-resource-dir=")
+        else:
+            previous = flag
+            continue
+        previous = None
+
+    if system and resource_dir:
+        # clang-cl uses the last resource directory, and searches it first.
+        return ["-I" + resource_dir + "/include"] + system
+    return system
 
 export_for_test = struct(
     absolutize = _absolutize,

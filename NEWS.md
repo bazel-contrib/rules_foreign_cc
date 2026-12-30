@@ -109,6 +109,9 @@
 - `cmake` with a clang-cl toolchain no longer gives lld-link flags of the
   clang-cl driver such as `/clang:-Xlinker`. CMake calls lld-link itself, so
   the flags after `/clang:-Xlinker` and `/link` are now passed to it directly.
+- `cmake` with a clang-cl toolchain that passes its system headers with `/imsvc`
+  now gives those directories to the resource compiler, so a `.rc` file finds
+  headers like `winver.h`.
 
 ### Internal
 
