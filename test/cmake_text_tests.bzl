@@ -124,6 +124,95 @@ def _fill_crossfile_from_toolchain_test(ctx):
 
     return unittest.end(env)
 
+def _fill_crossfile_clang_cl_linker_flags_test(ctx):
+    env = unittest.begin(ctx)
+
+    # Bazel links with the clang-cl driver, CMake with lld-link.
+    linker_flags = [
+        "--target=x86_64-pc-windows-msvc",
+        "/clang:-Xlinker",
+        "/clang:/LIBPATH:external/msvc/lib",
+        "/clang:-Xlinker",
+        "/clang:/DEFAULTLIB:libcmt",
+        "/Brepro",
+        "-Brepro",
+        "advapi32.lib",
+        "/sdk/custom.lib",
+        "/sdk/custom.obj",
+        # An option of clang-cl, not a file.
+        "/Foout/main.obj",
+        # clang-cl reads this as the macro EFAULTLIB:example, so lld-link never gets it.
+        "/DEFAULTLIB:example",
+        "/link",
+        "/INCLUDE:required_symbol",
+        "/DEFAULTLIB:user32",
+    ]
+    flags = CxxFlagsInfo(
+        cc = [],
+        cxx = [],
+        cxx_linker_shared = linker_flags,
+        cxx_linker_dynamic_module = linker_flags,
+        cxx_linker_static = [],
+        cxx_linker_executable = linker_flags,
+        assemble = [],
+    )
+
+    tools = CxxToolsInfo(
+        cc = "clang-cl.exe",
+        cxx = "clang-cl.exe",
+        cxx_linker_static = "llvm-lib.exe",
+        cxx_linker_executable = "clang-cl.exe",
+    )
+
+    res = export_for_test.fill_crossfile_from_toolchain("ws", tools, flags)
+
+    expected = "/LIBPATH:$${EXT_BUILD_ROOT//\\\\//}$$/external/msvc/lib /DEFAULTLIB:libcmt /Brepro -Brepro advapi32.lib /sdk/custom.lib /sdk/custom.obj /INCLUDE:required_symbol /DEFAULTLIB:user32"
+    for kind in ["SHARED", "MODULE", "EXE"]:
+        asserts.equals(env, expected, res["CMAKE_{}_LINKER_FLAGS_INIT".format(kind)])
+
+    return unittest.end(env)
+
+def _fill_crossfile_clang_cl_resource_flags_test(ctx):
+    env = unittest.begin(ctx)
+
+    tools = CxxToolsInfo(
+        cc = "clang-cl.exe",
+        cxx = "clang-cl.exe",
+        cxx_linker_static = "llvm-lib.exe",
+        cxx_linker_executable = "clang-cl.exe",
+    )
+    root = "$${EXT_BUILD_ROOT//\\\\//}$$/"
+    cases = [
+        (
+            ["/nologo", "-resource-dir=external/llvm/lib/clang", "/imsvcexternal/msvc/include", "/imsvcexternal/sdk/um"],
+            "-I{root}external/llvm/lib/clang/include -I{root}external/msvc/include -I{root}external/sdk/um".format(root = root),
+        ),
+        (
+            ["-resource-dir=external/old", "-resource-dir", "external/llvm/lib/clang", "/imsvc", "external/msvc/include"],
+            "-I{root}external/llvm/lib/clang/include -I{root}external/msvc/include".format(root = root),
+        ),
+        (
+            ["-imsvc", "external/msvc/include", "-imsvcexternal/sdk/um"],
+            "-I{root}external/msvc/include -I{root}external/sdk/um".format(root = root),
+        ),
+        (["-resource-dir=external/llvm/lib/clang", "-isystem", "external/sysroot/include"], None),
+    ]
+
+    for cc, expected in cases:
+        flags = CxxFlagsInfo(
+            cc = cc,
+            cxx = [],
+            cxx_linker_shared = [],
+            cxx_linker_dynamic_module = [],
+            cxx_linker_static = [],
+            cxx_linker_executable = [],
+            assemble = [],
+        )
+        res = export_for_test.fill_crossfile_from_toolchain("ws", tools, flags)
+        asserts.equals(env, expected, res.get("CMAKE_RC_FLAGS_INIT"))
+
+    return unittest.end(env)
+
 def _move_dict_values_test(ctx):
     env = unittest.begin(ctx)
 
@@ -947,6 +1036,8 @@ absolutize_test = unittest.make(_absolutize_test)
 tail_extraction_test = unittest.make(_tail_extraction_test)
 find_flag_value_test = unittest.make(_find_flag_value_test)
 fill_crossfile_from_toolchain_test = unittest.make(_fill_crossfile_from_toolchain_test)
+fill_crossfile_clang_cl_linker_flags_test = unittest.make(_fill_crossfile_clang_cl_linker_flags_test)
+fill_crossfile_clang_cl_resource_flags_test = unittest.make(_fill_crossfile_clang_cl_resource_flags_test)
 move_dict_values_test = unittest.make(_move_dict_values_test)
 reverse_descriptor_dict_test = unittest.make(_reverse_descriptor_dict_test)
 merge_toolchain_and_user_values_test = unittest.make(_merge_toolchain_and_user_values_test)
@@ -969,6 +1060,8 @@ def cmake_script_test_suite():
         partial.make(tail_extraction_test, size = "small"),
         partial.make(find_flag_value_test, size = "small"),
         partial.make(fill_crossfile_from_toolchain_test, size = "small"),
+        partial.make(fill_crossfile_clang_cl_linker_flags_test, size = "small"),
+        partial.make(fill_crossfile_clang_cl_resource_flags_test, size = "small"),
         partial.make(move_dict_values_test, size = "small"),
         partial.make(reverse_descriptor_dict_test, size = "small"),
         partial.make(merge_toolchain_and_user_values_test, size = "small"),
